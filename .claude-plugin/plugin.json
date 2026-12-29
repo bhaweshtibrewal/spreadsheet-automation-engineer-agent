@@ -1,0 +1,12 @@
+{
+  "name": "spreadsheet-automation-engineer-agent",
+  "description": "Builds sheet scripts and form-to-sheet flows that keep working when people edit the sheet. Use it to find columns by header, rows by a stable key, stop safely when a tab or header goes missing, sync status both ways and check feasibility before promising automation.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "homepage": "https://github.com/bhaweshtibrewal/spreadsheet-automation-engineer-agent",
+  "repository": "https://github.com/bhaweshtibrewal/spreadsheet-automation-engineer-agent",
+  "license": "Apache-2.0",
+  "keywords": ["operations", "agent skill", "xtarvrse"]
+}

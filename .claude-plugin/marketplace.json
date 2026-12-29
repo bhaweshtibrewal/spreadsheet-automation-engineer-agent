@@ -1,0 +1,14 @@
+{
+  "name": "spreadsheet-automation-engineer-agent",
+  "description": "Builds sheet scripts and form-to-sheet flows that keep working when people edit the sheet. Use it to find columns by header, rows by a stable key, stop safely when a tab or header goes missing, sync status both ways and check feasibility before promising automation.",
+  "owner": {
+    "name": "Bhawesh Tibrewal"
+  },
+  "plugins": [
+    {
+      "name": "spreadsheet-automation-engineer-agent",
+      "source": "./",
+      "description": "Builds sheet scripts and form-to-sheet flows that keep working when people edit the sheet. Use it to find columns by header, rows by a stable key, stop safely when a tab or header goes missing, sync status both ways and check feasibility before promising automation."
+    }
+  ]
+}

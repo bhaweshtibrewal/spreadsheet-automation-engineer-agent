@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata below."
+type: software
+title: "Spreadsheet Automation Engineer Agent"
+abstract: "Spreadsheet Automation Engineer Agent is a free, open-source AI agent skill. It builds sheet scripts and form-to-sheet flows that keep working when people edit the sheet."
+authors:
+  - given-names: "Bhawesh"
+    family-names: "Tibrewal"
+repository-code: "https://github.com/bhaweshtibrewal/spreadsheet-automation-engineer-agent"
+url: "https://github.com/bhaweshtibrewal/xtarvrse-skills"
+license: Apache-2.0
+version: "0.1.0"
+date-released: 2026-12-30
+keywords:
+  - "AI spreadsheet automation engineer"
+  - "Google Sheets automation"
+  - "Excel formulas"
+  - "spreadsheet imports"
+  - "live formulas"
+  - "Apps Script"
+  - "spreadsheet data checks"
+  - "AI agent skill"
+  - "Agent Skills format"
+  - "Claude skill"
+  - "Claude Code skill"
+  - "ChatGPT skill"
+  - "Gemini skill"
+  - "Codex skill"
+  - "AGENTS.md"
