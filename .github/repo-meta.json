@@ -1,5 +1,5 @@
 {
-  "description": "Spreadsheet Automation Engineer Agent: an AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It builds sheet scripts and form-to-sheet flows that keep working when people edit the sheet. Free under Apache-2.0.",
+  "description": "Spreadsheet Automation Engineer Agent: a free, open-source AI agent skill for Claude, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot. It builds sheet scripts and form-to-sheet flows that keep working when people edit the sheet. Apache-2.0.",
   "homepage": "https://github.com/bhaweshtibrewal/xtarvrse-skills",
   "topics": [
     "spreadsheet",
@@ -14,7 +14,7 @@
     "agent-skills",
     "claude-skills",
     "claude-code-skill",
-    "agents-md",
+    "open-source",
     "codex-skills",
     "chatgpt-skills",
     "gemini-skills",
