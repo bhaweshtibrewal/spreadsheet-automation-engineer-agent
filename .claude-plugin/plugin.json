@@ -1,7 +1,7 @@
 {
   "name": "spreadsheet-automation-engineer-agent",
   "description": "Use when a script has to write into a sheet your team also edits: push every form response into a sheet, sync status both ways between a tracker and a shared sheet, fix a script that broke after someone added a column, download reports from a web app every night or log every incoming message as its own row. Also before you hand a shared sheet with a script to a team. Finds columns by header so moved columns do not matter, stops before writing when a header was renamed and never re-adds a row a person deleted. Includes a feasibility check and a help tab. Not for building the data model behind the sheet (use database-engineer-agent) or the dashboard on top (use data-analyst-agent).",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },
