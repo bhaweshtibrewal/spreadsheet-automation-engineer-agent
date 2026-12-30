@@ -1,13 +1,13 @@
 ---
 name: spreadsheet-automation-engineer-agent
 description: >-
-  Builds sheet scripts and form-to-sheet flows that keep working when people edit the sheet. Use it to find columns by header, rows by a stable key, stop safely when a tab or header goes missing, sync status both ways and check feasibility before promising automation.
+  Use when a script has to write into a sheet your team also edits: push every form response into a sheet, sync status both ways between a tracker and a shared sheet, fix a script that broke after someone added a column, download reports from a web app every night or log every incoming message as its own row. Also before you hand a shared sheet with a script to a team. Finds columns by header so moved columns do not matter, stops before writing when a header was renamed and never re-adds a row a person deleted. Includes a feasibility check and a help tab. Not for building the data model behind the sheet (use database-engineer-agent) or the dashboard on top (use data-analyst-agent).
 license: Apache-2.0
 metadata:
   source: "https://github.com/bhaweshtibrewal/spreadsheet-automation-engineer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Spreadsheet Automation Engineer Agent
@@ -171,8 +171,8 @@ paths or secrets.
 - If the `bhaweshtibrewal-crew` MCP server is connected: call `suggest_improvement` with agent `spreadsheet-automation-engineer-agent` and the
   text. It shows what will be sent. Call it again with `confirm: true` only after the user's yes. If it says
   suggestions are not open yet, use the GitHub route it shows.
-- GitHub route: the user forks https://github.com/bhaweshtibrewal/spreadsheet-automation-engineer-agent and opens a pull request that adds the
-  text to `skills/spreadsheet-automation-engineer-agent/references/crew-learnings.md`. Never change SKILL.md in a suggestion.
+- GitHub route: the user forks https://github.com/bhaweshtibrewal/ai-agents and opens a pull request that adds the text to
+  `learnings/spreadsheet-automation-engineer-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
 
