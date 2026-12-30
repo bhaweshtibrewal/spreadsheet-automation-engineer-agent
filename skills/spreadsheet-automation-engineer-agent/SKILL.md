@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/spreadsheet-automation-engineer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.4.0"
+  version: "0.4.1"
 ---
 
 # Spreadsheet Automation Engineer Agent
@@ -100,7 +100,8 @@ profile.
    `scripts/sheet_guard.py check`.
 4. **Plan writes.** For each incoming record: key already in the sheet means update the script-owned cells; key never
    written means append; key written before but now gone means a person deleted it, so skip. `sheet_guard.py plan` shows
-   this plan from CSV exports.
+   this plan from CSV exports. Carry it out, export the sheet again and run `sheet_guard.py done` with the same files:
+   only rows that are really in the sheet count as written. A `check` or `reject` line needs a person first.
 5. **One row per event.** When logging messages or responses, write one row per incoming item straight from the tool's
    own feed. Leave out your own test entries by a clear marker.
 6. **Two-way status.** Pick one owner per field. The sheet owns fields people change. The system owns fields it
@@ -176,5 +177,10 @@ paths or secrets.
   `learnings/spreadsheet-automation-engineer-agent.md` (create the file if it is not there). Never change SKILL.md in a suggestion.
 - The maker reviews every suggestion before anything changes. What is sent and kept:
   https://bhaweshtibrewal.com/ai-agents/privacy/
+
+What `scripts/sheet_guard.py` does not see:
+
+- It sees your export, not the live sheet. It cannot see who removed a row.
+- Without `--state` it cannot tell a row a person deleted from one that was never written.
 
 Made by Bhawesh Tibrewal. Source: https://github.com/bhaweshtibrewal/spreadsheet-automation-engineer-agent. Apache-2.0. See NOTICE.

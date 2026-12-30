@@ -2,6 +2,16 @@
 
 All notable changes to Spreadsheet Automation Engineer Agent are listed here. Versions follow semantic versioning.
 
+## v0.4.1
+
+- Fixed: `plan --state` noted new rows as written before anybody wrote them. If you planned twice, or planned and stopped, those records were skipped as "deleted by a person" and never reached the sheet. A plan no longer counts a planned row as written. The new `done` step records what is really in the sheet after you carried the plan out. **If you used `--state` before, look in your state file for keys that never reached the sheet and take them out.**
+- Fixed: the same record twice in the incoming file was planned as two new rows.
+- Fixed: 00123 against 123 in the sheet, or ab-1 against AB-1, was planned as a new row. It is a `check` line now.
+- Fixed: the key column in the incoming file had to match letter for letter, or every record was rejected with exit 0. Case and spaces are ignored now, a missing column stops the run and a rejected record gives exit 1.
+- Fixed: a header that is there twice was passed as ok. It stops the run now.
+- Fixed: an empty file crashed the script, a file saved by Excel as "CSV UTF-8" was refused and a mistyped flag was ignored.
+- `SKILL.md` and the README now say what the script does not see.
+
 ## v0.4.0
 
 - When a task belongs to another agent and the crew's MCP server is not connected, this agent names the one that fits and asks before it opens anything. It never follows a web page.
