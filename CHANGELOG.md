@@ -2,6 +2,12 @@
 
 All notable changes to Spreadsheet Automation Engineer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.2
+
+- The page has a new title: "Spreadsheet Automation Engineer: sheets that fill themselves and survive edits". What it runs in stands in the first line under it.
+- New part "Make this agent better": how to report a wrong answer or change the text in the browser, without a terminal.
+- `tools/check_repo.py` is the crew's current copy.
+
 ## v0.5.1
 
 Fixes to `sheet_guard.py`.
