@@ -2,7 +2,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.png">
-  <img src="assets/header-light.png" alt="Spreadsheet Automation Engineer Agent: Builds sheet scripts and form-to-sheet flows that keep working when people edit the sheet. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
+  <img src="assets/header-light.png" alt="Spreadsheet Automation Engineer Agent: Let a script fill your team's sheet without breaking when someone edits it. A free, open-source AI agent by Bhawesh Tibrewal." width="100%">
 </picture>
 
 # Spreadsheet Automation Engineer Agent: AI agent skill
@@ -15,7 +15,7 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
-<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of sheet_guard.py: a renamed header stops the write and names the headers to restore, then the intact sheet passes." width="100%"></picture></p>
+<p><picture><source media="(max-width: 600px)" srcset="assets/demo-phone.svg"><img src="assets/demo.svg" alt="A captured run of the rehearsal: 14 things people do to a sheet, such as moving a column, renaming headers and deleting a row. All 14 are survived." width="100%"></picture></p>
 
 </div>
 
@@ -41,13 +41,13 @@ A record written before and now gone is skipped, so nobody's tidy-up is undone.
 
 <h3>Checks a login can be automated first</h3>
 
-<img align="right" src="assets/row-3.svg" alt="Checks a login can be automated first: quoted from the feasibility check" width="470">
+<img align="right" src="assets/row-3.svg" alt="Checks a login can be automated first: quoted from the worked example" width="470">
 
 If the app has a CAPTCHA it says so and offers another way in before any code is written.
 
 <br clear="all">
 
-**What it won't do:** building the data model behind the sheet (use the [Database Engineer Agent](https://github.com/bhaweshtibrewal/database-engineer-agent)) or the dashboard on top (use the [Data Analyst Agent](https://github.com/bhaweshtibrewal/data-analyst-agent)).
+**What it won't do:** the data model behind the sheet (use the [Database Engineer Agent](https://github.com/bhaweshtibrewal/database-engineer-agent)), reports on its data (use the [Data Analyst Agent](https://github.com/bhaweshtibrewal/data-analyst-agent)) or connecting two apps by API (use the [Integrations Engineer Agent](https://github.com/bhaweshtibrewal/integrations-engineer-agent)).
 
 <details>
 <summary><b>Everything it does, in full</b></summary>
@@ -74,27 +74,14 @@ wrapped. To repeat them:
 
 ```bash
 git clone https://github.com/bhaweshtibrewal/spreadsheet-automation-engineer-agent
-cd spreadsheet-automation-engineer-agent/examples
+cd spreadsheet-automation-engineer-agent
+node tests/stand_in.js show
+cd "$(git rev-parse --show-toplevel)/examples"
 python3 ../skills/spreadsheet-automation-engineer-agent/scripts/sheet_guard.py check renamed.csv --require "Record ID,Status"
-python3 ../skills/spreadsheet-automation-engineer-agent/scripts/sheet_guard.py check sheet.csv --require "Record ID,Status"
 python3 ../skills/spreadsheet-automation-engineer-agent/scripts/sheet_guard.py plan sheet.csv incoming.csv --key "Record ID" --state written.json
 ```
 
 </details>
-
-## What the scripts do not see
-
-`edit_proof_sheet.js`: It does not see who changed a cell, or a record without an id. It is tested on a stand-in for Google's services,
-so run `rehearse()` in your own sheet before `setUp()`. It is for Google Sheets, not for Excel.
-
-`sheet_guard.py`: It sees your export, not the live sheet. It cannot see who removed a row.
-Without `--state` it cannot tell a row a person deleted from one that was never written.
-
-## What the script does not do
-
-The run above uses the stand-in for Google's services that the tests of this repo use. In your sheet, paste `edit_proof_sheet.js`, run
-`rehearse()` and read the log: it makes an invented tab, does to it what people do and removes it again. Only then you switch it
-on. It costs nothing and runs in your own Google account.
 
 ## Quick install
 
@@ -169,6 +156,17 @@ The skill loads when a request looks like one of these:
 Our support tool should log every incoming message as a row in the team's sheet, and the team updates the Status column
 by hand. Build it so column moves, renames and deleted rows never break it.
 ```
+
+</details>
+
+<details>
+<summary><b>What it does not do</b></summary>
+
+## What the script does not do
+
+The run above uses the stand-in for Google's services that the tests of this repo use. In your sheet, paste `edit_proof_sheet.js`, run
+`rehearse()` and read the log: it makes an invented tab, does to it what people do and removes it again. Only then you switch it
+on. It costs nothing and runs in your own Google account.
 
 </details>
 
@@ -322,6 +320,19 @@ pip install skills-ref && agentskills validate skills/spreadsheet-automation-eng
 
 In CI the word list comes from the `CHECK_BANNED_WORDS` repo secret (the words themselves, one per line) and the
 allow list from the `CHECK_ALLOW_PATTERNS` repo secret (one pattern per line).
+
+</details>
+
+<details>
+<summary><b>More</b></summary>
+
+## What the scripts do not see
+
+`edit_proof_sheet.js`: It does not see who changed a cell, or a record without an id. It is tested on a stand-in for Google's services,
+so run `rehearse()` in your own sheet before `setUp()`. It is for Google Sheets, not for Excel.
+
+`sheet_guard.py`: It sees your export, not the live sheet. It cannot see who removed a row.
+Without `--state` it cannot tell a row a person deleted from one that was never written.
 
 </details>
 
