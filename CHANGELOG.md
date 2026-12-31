@@ -2,6 +2,14 @@
 
 All notable changes to Spreadsheet Automation Engineer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.0
+
+- New: `scripts/edit_proof_sheet.js` is a complete Apps Script for a form or a pasted export. It finds columns by name or hidden tag and rows by id, keeps corrections by people, never brings back a deleted row, keeps form answers from running as formulas and catches up a missed response. Before, the pattern stopped at a comment where the work starts.
+- New: `rehearse()` tries 14 edits on an invented tab in your own sheet before anything real is touched. The tests run the script on a stand-in for Google's services.
+- Fixed: the old pattern kept all written ids in one script property, which holds 9 KB. The ids are in a hidden tab now. **If you used the old pattern, change to the new script before you reach some hundred rows.**
+- New: a worked example, and Google's limits with their source.
+- `SKILL.md` is shorter. The README and `AGENTS.md` no longer repeat lines three times.
+
 ## v0.4.1
 
 - Fixed: `plan --state` noted new rows as written before anybody wrote them. If you planned twice, or planned and stopped, those records were skipped as "deleted by a person" and never reached the sheet. A plan no longer counts a planned row as written. The new `done` step records what is really in the sheet after you carried the plan out. **If you used `--state` before, look in your state file for keys that never reached the sheet and take them out.**

@@ -1,7 +1,7 @@
 {
   "name": "spreadsheet-automation-engineer-agent",
-  "description": "Use when a script has to write into a sheet your team also edits: push every form response into a sheet, sync status both ways between a tracker and a shared sheet, fix a script that broke after someone added a column, download reports from a web app every night or log every incoming message as its own row. Also before you hand a shared sheet with a script to a team. Finds columns by header so moved columns do not matter, stops before writing when a header was renamed and never re-adds a row a person deleted. Includes a feasibility check and a help tab. Not for building the data model behind the sheet (use database-engineer-agent) or the dashboard on top (use data-analyst-agent).",
-  "version": "0.4.1",
+  "description": "Use when a shared Google Sheet needs a script that keeps working while people edit it: push every form response into a sheet, copy an export into a tracker without doubles, sync status between two sheets, fix a script that broke after someone added, moved or renamed a column or keep deleted rows from coming back. Brings a complete Apps Script with a rehearsal that tries fourteen edits on an invented tab before it touches real rows. Also for checking if a nightly download from a web app can be automated at all (CAPTCHA, one-time codes, an API or an emailed report). Not for the data model behind the sheet (use database-engineer-agent), reports on its data (use data-analyst-agent) or connecting two apps by API (use integrations-engineer-agent).",
+  "version": "0.5.0",
   "author": {
     "name": "Bhawesh Tibrewal"
   },

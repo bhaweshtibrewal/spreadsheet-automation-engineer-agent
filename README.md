@@ -11,7 +11,7 @@
 
 Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
-<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.4.1" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/spreadsheet-automation-engineer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
+<a href="LICENSE"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-licence-dark.svg"><img src="assets/badge-licence-light.svg" alt="Licence: APACHE-2.0" height="30"></picture></a> <a href="CHANGELOG.md"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-version-dark.svg"><img src="assets/badge-version-light.svg" alt="Version: 0.5.0" height="30"></picture></a> <a href="https://www.npmjs.com/package/bhaweshtibrewal-crew"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-mcp-dark.svg"><img src="assets/badge-mcp-light.svg" alt="Mcp: ON NPM" height="30"></picture></a> <a href="https://bhaweshtibrewal.com/ai-agents/spreadsheet-automation-engineer-agent/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/badge-site-dark.svg"><img src="assets/badge-site-light.svg" alt="Website of the crew" height="30"></picture></a>
 
 <h3><a href="#quick-install">Install</a> &nbsp;·&nbsp; <a href="https://github.com/bhaweshtibrewal/ai-agents">The whole AI crew</a></h3>
 
@@ -19,9 +19,26 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 </div>
 
-**Spreadsheet Automation Engineer Agent** is a free, open-source AI agent skill. It builds sheet scripts and form-to-sheet flows that keep working when people edit the sheet. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
+**Spreadsheet Automation Engineer Agent** is a free, open-source AI agent skill. It gives you a complete script for a Google Sheet that fills itself from a form or an export and keeps working when people sort, rename, move or delete. It works in any agent that loads the open Agent Skills format: Claude Code and the Claude apps, ChatGPT, Gemini, Codex, Cursor, GitHub Copilot and local agents (see [Use it with](#use-it-with)). An `AGENTS.md` copy covers other coding agents.
 
 ## What it does
+
+<h3>A whole script with a rehearsal before it touches your rows</h3>
+
+Paste `edit_proof_sheet.js` into your sheet, run `rehearse()` and read the log. It makes an invented tab, does to it what
+people do and removes it again. Part of a captured run on the stand-in the tests use:
+
+```text
+ok    0007 stays 0007 and does not become 7
+ok    a column moved
+ok    headers renamed: found by the hidden tag
+ok    rows sorted: the note is still beside its row
+ok    a correction by a person stays
+ok    a deleted row stays deleted
+All 14 edits survived.
+```
+
+Only then you switch it on. It costs nothing and runs in your own Google account.
 
 <h3>Stops before it writes to the wrong column</h3>
 
@@ -41,7 +58,7 @@ A record written before and now gone is skipped, so nobody's tidy-up is undone.
 
 <h3>Checks a login can be automated first</h3>
 
-<img align="right" src="assets/row-3.svg" alt="Checks a login can be automated first: quoted from the worked example" width="470">
+<img align="right" src="assets/row-3.svg" alt="Checks a login can be automated first: quoted from the feasibility check" width="470">
 
 If the app has a CAPTCHA it says so and offers another way in before any code is written.
 
@@ -52,6 +69,7 @@ If the app has a CAPTCHA it says so and offers another way in before any code is
 <details>
 <summary><b>Everything it does, in full</b></summary>
 
+- Gives a complete Apps Script for a form or a pasted export, with a rehearsal of 14 edits (`scripts/edit_proof_sheet.js`).
 - Checks that an automation is possible (API, emailed report, CAPTCHA, one-time codes) before promising it.
 - Designs shared sheets with a key column, owned columns and a help tab that says what people can safely change.
 - Locates each column by its header name (a hidden tag backs it up) plus each row by its record key at write time.
@@ -61,7 +79,7 @@ If the app has a CAPTCHA it says so and offers another way in before any code is
 - **Render, then trust.** Each write is checked by rendering the tab, ids stay text and hand edits are found by
   comparing values.
 - **Self-setup.** On first use it reads `.crew/profile.md` and `.crew/spreadsheet-automation-engineer-agent.md`,
-  detects what it can and asks at most 5 questions with defaults (never a secret, never over your edits).
+  works first and offers to save your answers after (never a secret, never over your edits).
 
 </details>
 
@@ -81,7 +99,10 @@ python3 ../skills/spreadsheet-automation-engineer-agent/scripts/sheet_guard.py p
 
 </details>
 
-## What the script does not see
+## What the scripts do not see
+
+`edit_proof_sheet.js`: It does not see who changed a cell, or a record without an id. It is tested on a stand-in for Google's services,
+so run `rehearse()` in your own sheet before `setUp()`. It is for Google Sheets, not for Excel.
 
 `sheet_guard.py`: It sees your export, not the live sheet. It cannot see who removed a row.
 Without `--state` it cannot tell a row a person deleted from one that was never written.
@@ -115,26 +136,28 @@ Setup lines for other clients are in the [MCP server README](https://github.com/
 
 ## First run
 
-Install it and ask for a task. The first time, it looks for `.crew/profile.md` (facts every crew member shares) and
-`.crew/spreadsheet-automation-engineer-agent.md` (this role's answers). If they are missing it detects what it can
-from your project, asks at most 5 short questions with a default for each and shows what it will save before saving
-it. Say "skip" to use the defaults and get the task done now, or "reconfigure" later to change the answers. It never
-stores a secret (only the name of an environment variable) and never overwrites a line you edited.
+The skill works first and sets up later. It asks for the header row and where the records come from. After the first result it can
+save your answers in `.crew/spreadsheet-automation-engineer-agent.md`, next to `.crew/profile.md` (shared by every crew member), when you agree. Say
+"reconfigure" later to change them. No secrets are stored, only environment variable names.
 
 ## How it works
 
 1. The skill is one folder: `skills/spreadsheet-automation-engineer-agent/SKILL.md`.
 2. The agent loads it when a request matches the skill's description, or when it is asked for by name.
 3. It follows the written workflow step by step and asks only for what is missing.
-4. The skill is plain Markdown: no binary, no background process and no account.
+4. The skill is plain Markdown plus one Apps Script and one small standard-library Python script: no binary, no background process and no account.
 
 ## Rules it follows
 
 From `SKILL.md`, word for word:
 
-- Work in short, plain sentences.
-- Ask only what you need. If the user gave enough, go ahead and say what you assumed.
-- Never invent facts, numbers or quotes.
+- Never write by column or row number. Never bring back what a person deleted.
+- Something is missing or double: stop before the first write and say what to rename.
+- Never work around a CAPTCHA or a one-time code. Respect the terms of the other app.
+- One field has one owner. A column where people type is never overwritten.
+- The user pastes, allows and starts the script. You have no access to the sheet and say so.
+- No keys or passwords in the script. Sheets with personal data are shared by name, never "anyone with the link".
+- Short, plain sentences.
 
 </details>
 
@@ -201,7 +224,7 @@ Helper scripts run only where the agent can run code. The Gemini app and the Cla
 
 ### What is Spreadsheet Automation Engineer Agent?
 
-Spreadsheet Automation Engineer Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It builds sheet scripts and form-to-sheet flows that keep working when people edit the sheet.
+Spreadsheet Automation Engineer Agent is a free, open-source AI agent skill published as part of Bhawesh Tibrewal's AI Crew. It gives you a complete script for a Google Sheet that fills itself from a form or an export and keeps working when people sort, rename, move or delete.
 
 ### Is Spreadsheet Automation Engineer Agent a Claude skill?
 
@@ -280,15 +303,11 @@ Installer commands change between versions. If one fails, check it against your 
 ```text
 skills/spreadsheet-automation-engineer-agent/SKILL.md  the workflow (Agent Skills format)
 AGENTS.md                         the same workflow for other agents
-skills/spreadsheet-automation-engineer-agent/references/   feasibility check, script pattern, help tab
+skills/spreadsheet-automation-engineer-agent/references/   settings and limits, feasibility check, help tab, worked example
 skills/spreadsheet-automation-engineer-agent/scripts/sheet_guard.py   header check and write plan
 tests/                            plain-assert tests (python3 tests/run_all.py)
-skills/spreadsheet-automation-engineer-agent/references/   feasibility check, script pattern, help tab
-skills/spreadsheet-automation-engineer-agent/scripts/sheet_guard.py   header check and write plan
-tests/                            plain-assert tests (python3 tests/run_all.py)
-skills/spreadsheet-automation-engineer-agent/references/   feasibility check, script pattern, help tab
-skills/spreadsheet-automation-engineer-agent/scripts/sheet_guard.py   header check and write plan
-tests/                            plain-assert tests (python3 tests/run_all.py)
+skills/spreadsheet-automation-engineer-agent/scripts/edit_proof_sheet.js   the complete Apps Script
+tests/stand_in.js                 a stand-in for Google's sheet services (needs node)
 tools/check_repo.py               lint: leaks, ids, contact details, house style
 .claude-plugin/plugin.json        plugin manifest
 .claude-plugin/marketplace.json   single-plugin marketplace
