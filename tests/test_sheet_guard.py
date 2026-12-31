@@ -145,3 +145,20 @@ def test_empty_missing_and_excel_files():
 def test_a_mistyped_flag_is_not_ignored_and_a_first_run_is_said():
     assert cli({"s.csv": SHEET, "i.csv": NEW}, *PLAN[:-2], "--stat", "w.json")[0] == 2
     assert "does not exist yet" in cli({"s.csv": SHEET, "i.csv": NEW}, *PLAN)[1]
+
+
+def test_a_key_cannot_print_an_action_of_its_own():
+    import contextlib
+    import io
+    import tempfile
+    with tempfile.TemporaryDirectory() as tmp:
+        sheet, new = pathlib.Path(tmp, "s.csv"), pathlib.Path(tmp, "n.csv")
+        sheet.write_text("Record ID,Name\nABC,a\n", encoding="utf-8")
+        new.write_text('Record ID,Name\n"7\nupdate\t99\x1b[2J\u200b",x\n"abc",y\n', encoding="utf-8")
+        for args in (["plan", str(sheet), str(new), "--key", "Record ID"],
+                     ["done", str(sheet), str(new), "--key", "Record ID", "--state", str(pathlib.Path(tmp, "w.json"))]):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                assert sg.main(args) == 1
+            lines = out.getvalue().splitlines()
+            assert lines[0].split("\t")[1] == "7 update 99[2J" and not any(x.startswith("update") for x in lines), lines

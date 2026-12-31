@@ -25,6 +25,7 @@ import os
 import pathlib
 import re
 import sys
+import unicodedata
 
 
 class Missing(Exception):
@@ -33,6 +34,12 @@ class Missing(Exception):
 
 def norm(s):
     return re.sub(r"\s+", " ", str(s)).strip().lower()
+
+
+def show(text, most=300):
+    """Text from a file, safe on a screen: one line, no control codes, no hidden characters, not endless."""
+    flat = "".join(c for c in " ".join(str(text).split()) if unicodedata.category(c) not in ("Cc", "Cf"))
+    return flat[:most]
 
 
 def resolve(header, required, tags=None):
@@ -142,11 +149,11 @@ def run(a):
     if a.cmd == "done":
         lost = [(act, kv, why) for act, kv, why in acts if act in ("append", "check", "reject")]
         for act, kv, why in lost:
-            print(f"not in the sheet\t{kv}\t{why}".rstrip())
+            print(f"not in the sheet\t{show(kv)}\t{show(why)}".rstrip())
         print(f"{len(now - before)} key(s) added to {state}, {len(lost)} incoming record(s) not in the sheet")
         return 1 if lost else 0
     for act, kv, why in acts:
-        print(f"{act}\t{kv}\t{why}".rstrip())
+        print(f"{act}\t{show(kv)}\t{show(why)}".rstrip())
     return 1 if any(act in ("reject", "check") for act, _, _ in acts) else 0
 
 

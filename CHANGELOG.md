@@ -2,6 +2,12 @@
 
 All notable changes to Spreadsheet Automation Engineer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.1
+
+Fixes to `sheet_guard.py`.
+
+- Fixed: a key with a line break printed a second line that looked like an action of the plan. Each key is one line now, without hidden characters and screen control codes.
+
 ## v0.5.0
 
 - New: `scripts/edit_proof_sheet.js` is a complete Apps Script for a form or a pasted export. It finds columns by name or hidden tag and rows by id, keeps corrections by people, never brings back a deleted row, keeps form answers from running as formulas and catches up a missed response. Before, the pattern stopped at a comment where the work starts.
