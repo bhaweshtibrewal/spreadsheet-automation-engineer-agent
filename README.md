@@ -23,23 +23,6 @@ Works in Claude Code, ChatGPT, Gemini, Codex, Cursor and GitHub Copilot.
 
 ## What it does
 
-<h3>A whole script with a rehearsal before it touches your rows</h3>
-
-Paste `edit_proof_sheet.js` into your sheet, run `rehearse()` and read the log. It makes an invented tab, does to it what
-people do and removes it again. Part of a captured run on the stand-in the tests use:
-
-```text
-ok    0007 stays 0007 and does not become 7
-ok    a column moved
-ok    headers renamed: found by the hidden tag
-ok    rows sorted: the note is still beside its row
-ok    a correction by a person stays
-ok    a deleted row stays deleted
-All 14 edits survived.
-```
-
-Only then you switch it on. It costs nothing and runs in your own Google account.
-
 <h3>Stops before it writes to the wrong column</h3>
 
 <img align="right" src="assets/row-1.svg" alt="Stops before it writes to the wrong column: a captured run" width="470">
@@ -106,6 +89,12 @@ so run `rehearse()` in your own sheet before `setUp()`. It is for Google Sheets,
 
 `sheet_guard.py`: It sees your export, not the live sheet. It cannot see who removed a row.
 Without `--state` it cannot tell a row a person deleted from one that was never written.
+
+## What the script does not do
+
+The run above uses the stand-in for Google's services that the tests of this repo use. In your sheet, paste `edit_proof_sheet.js`, run
+`rehearse()` and read the log: it makes an invented tab, does to it what people do and removes it again. Only then you switch it
+on. It costs nothing and runs in your own Google account.
 
 ## Quick install
 
