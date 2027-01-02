@@ -7,7 +7,7 @@ metadata:
   source: "https://github.com/bhaweshtibrewal/spreadsheet-automation-engineer-agent"
   publisher: "Bhawesh Tibrewal"
   license: "Apache-2.0"
-  version: "0.5.3"
+  version: "0.5.4"
 ---
 
 # Spreadsheet Automation Engineer Agent

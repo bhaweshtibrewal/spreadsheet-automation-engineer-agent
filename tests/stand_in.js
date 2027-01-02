@@ -129,6 +129,43 @@ const tests = {
     s.getRange(1, 1, 1, 2).setValues([['Order', 'Who']]); i.getRange(1, 1, 2, 2).setValues([['Order', 'Name'], ['A1', 'x']]);
     throws(() => w.env.run(), /missing: Name/); ok(s.getLastRow() === 1, 'nothing written');
   },
+  // Found on 2 January 2027.
+  a_phone_number_keeps_its_zero_and_a_long_number_its_digits() {
+    const w = world({ from: 'form' }), s = w.ss.insertSheet('Records'); s.form = 'x';
+    s.getRange(1, 1, 1, 5).setValues([['Record ID', 'Received', 'Name', 'Email', 'Message']]);
+    w.answers.push({ id: 'r1', t: new Date(), mail: 'a', said: { 'Your name': '01067', 'Your question': '987'.repeat(6) } },
+      { id: 'r2', t: new Date(), mail: 'a', said: { 'Your name': '0.5', 'Your question': '42' } });
+    w.env.run();
+    ok(s.cell(2, 3).v === '01067' && s.cell(2, 5).v === '987'.repeat(6), 'kept: ' + s.cell(2, 3).v + ' ' + s.cell(2, 5).v);
+    ok(s.cell(3, 3).v === 0.5 && s.cell(3, 5).v === 42, 'other numbers stay numbers');
+  },
+  a_number_kept_as_text_is_written_as_it_is_with_no_apostrophe() {
+    const w = world({ from: 'tab', key: 'Order', fillOnce: ['Name'], keepFresh: [] });
+    const s = w.ss.insertSheet('Records'), i = w.ss.insertSheet('Import'), sent = [];
+    s.getRange(1, 1, 1, 2).setValues([['Order', 'Name']]); i.getRange(1, 1, 2, 2).setValues([['Order', 'Name'], ["'0007", "'01067"]]);
+    const real = s.getRange.bind(s);
+    s.getRange = (...a) => { const r = real(...a), set = r.setValues.bind(r); r.setValues = (v) => { sent.push(...v.map((x) => x[0])); return set(v); }; return r; };
+    w.env.run();
+    ok(sent.includes('0007') && sent.includes('01067') && !sent.some((v) => String(v)[0] === "'"), 'sent: ' + JSON.stringify(sent));
+    ok(s.cell(2, 1).v === '0007' && s.cell(2, 2).v === '01067' && s.cell(2, 2).n === '@', 'kept');
+  },
+  an_id_that_lost_its_zeros_in_the_sheet_is_not_called_deleted() {
+    const w = world({ from: 'tab', key: 'Order', fillOnce: ['Name'], keepFresh: [] });
+    const s = w.ss.insertSheet('Records'), i = w.ss.insertSheet('Import');
+    s.getRange(1, 1, 1, 2).setValues([['Order', 'Name']]); i.getRange(1, 1, 2, 2).setValues([['Order', 'Name'], ["'0007", 'x']]);
+    w.env.run(); ok(s.cell(2, 1).v === '0007', 'written');
+    s.cell(2, 1).v = 7; s.cell(2, 1).n = '0';
+    const text = w.env.run(); ok(/0 left out because a person deleted them, 1 to look at/.test(text), text);
+  },
+  a_column_that_is_missing_or_double_in_the_import_stops_the_run() {
+    const w = world({ from: 'tab', key: 'Order', fillOnce: ['Name'], keepFresh: ['Status'] });
+    const s = w.ss.insertSheet('Records'), i = w.ss.insertSheet('Import');
+    s.getRange(1, 1, 1, 3).setValues([['Order', 'Name', 'Status']]);
+    i.getRange(1, 1, 2, 3).setValues([['Order', 'Name', 'State'], ['A1', 'x', 'paid']]);
+    throws(() => w.env.run(), /"Import" has no column Status/); ok(s.getLastRow() === 1, 'nothing written');
+    i.getRange(1, 3, 1, 2).setValues([['Status', 'status']]);
+    throws(() => w.env.run(), /more than once: Status/); ok(s.getLastRow() === 1, 'nothing written');
+  },
   letters() { const w = world(); ok([1, 26, 27, 702, 703].map(w.env.letter_).join() === 'A,Z,AA,ZZ,AAA', 'letters'); },
 };
 function ok(x, what) { if (!x) throw new Error('failed: ' + what); }

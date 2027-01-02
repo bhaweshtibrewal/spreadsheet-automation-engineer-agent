@@ -8,7 +8,7 @@
 check: finds required columns by header (case and spaces ignored). Missing or double ones stop the run.
 plan:  for each incoming record, update when its key is in the sheet, append when never written,
        skip when it was written before and is now gone (a person deleted it) and check when a key differs only by
-       letter case or zeros at the start (a spreadsheet turns 00123 into 123).
+       letter case or zeros at the start (a spreadsheet turns 00123 into 123) or is in the sheet more than once.
 done:  run it on a fresh export after the plan was carried out. It adds the incoming keys that are now in the sheet to
        the state file. A plan alone never counts a planned row as written. The state file only ever gains keys.
 
@@ -18,6 +18,7 @@ It does NOT see: the live sheet (only your export of it), or who removed a row. 
 a person deleted from one that was never written. It writes nothing but the state file.
 """
 import argparse
+import collections
 import csv
 import io
 import json
@@ -65,11 +66,16 @@ def loose(key):
     return key.strip().lower().lstrip("0")
 
 
+TWICE = re.compile(r"is in the sheet \d+ times")  # the key is there, a person decides which row is the right one
+
+
 def plan(sheet_rows, incoming, key, written):
     if not sheet_rows:
         raise Missing("sheet export is empty")
     k = resolve(sheet_rows[0], [key])[key]
-    present = {r[k].strip() for r in sheet_rows[1:] if len(r) > k and r[k].strip()}
+    keys = [r[k].strip() for r in sheet_rows[1:] if len(r) > k and r[k].strip()]
+    present, times = set(keys), collections.Counter(keys)
+    changed = {loose(x) for x in present}
     near = {loose(x): (x, "was written before") for x in written}
     near.update({loose(x): (x, "is in the sheet") for x in present})
     names = {norm(h): h for rec in incoming for h in rec if h is not None}
@@ -80,9 +86,11 @@ def plan(sheet_rows, incoming, key, written):
         kv = (rec.get(names[norm(key)]) or "").strip()
         if not kv:
             actions.append(("reject", kv, "no key"))
+        elif times[kv] > 1:
+            actions.append(("check", kv, f"is in the sheet {times[kv]} times"))
         elif kv in present:
             actions.append(("update", kv, ""))
-        elif kv in written:
+        elif kv in written and loose(kv) not in changed:  # 123 in the sheet can be 00123 from before
             actions.append(("skip", kv, "deleted by a person"))
         elif loose(kv) in near:
             other, where = near[loose(kv)]
@@ -143,15 +151,18 @@ def run(a):
     state = pathlib.Path(a.state) if a.state else None
     before = read_state(state) if state else set()
     acts = plan(read_rows(a.sheet), read_incoming(a.incoming, a.key), a.key, before)
-    now = before | {kv for act, kv, _ in acts if act == "update"} - {kv for act, kv, _ in acts if act == "append"}
+    now = before | {kv for act, kv, why in acts if act == "update" or TWICE.fullmatch(why)} - {kv for act, kv, _ in acts if act == "append"}
     if state and now != before:
         save_state(state, now)
     if a.cmd == "done":
-        lost = [(act, kv, why) for act, kv, why in acts if act in ("append", "check", "reject")]
+        double = [(kv, why) for _, kv, why in acts if TWICE.fullmatch(why)]
+        for kv, why in dict.fromkeys(double):
+            print(f"look\t{show(kv)}\t{why}")
+        lost = [(act, kv, why) for act, kv, why in acts if act in ("append", "check", "reject") and not TWICE.fullmatch(why)]
         for act, kv, why in lost:
             print(f"not in the sheet\t{show(kv)}\t{show(why)}".rstrip())
         print(f"{len(now - before)} key(s) added to {state}, {len(lost)} incoming record(s) not in the sheet")
-        return 1 if lost else 0
+        return 1 if lost or double else 0
     for act, kv, why in acts:
         print(f"{act}\t{show(kv)}\t{show(why)}".rstrip())
     return 1 if any(act in ("reject", "check") for act, _, _ in acts) else 0

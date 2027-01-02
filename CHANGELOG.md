@@ -2,6 +2,13 @@
 
 All notable changes to Spreadsheet Automation Engineer Agent are listed here. Versions follow semantic versioning.
 
+## v0.5.4
+
+- `edit_proof_sheet.js`: a number with a zero in front, such as a postcode 01067 or a phone number, keeps its zero and a number with more than 15 digits keeps all of them. Before, Sheets turned both into plain numbers.
+- `edit_proof_sheet.js`: a column from `SETTINGS` that is missing or double in the Import tab stops the run and is named. Before, new rows got an empty cell without a word.
+- Both scripts: an id that is in the sheet without its zeros (123 for 00123) is a record to look at. Before, it was called deleted by a person.
+- `sheet_guard.py`: a key that is in the sheet more than once is marked `check`. Before, the plan said `update` without saying which row.
+
 ## v0.5.3
 
 - The public text no longer names specific AI tools: it says any AI assistant or agent.

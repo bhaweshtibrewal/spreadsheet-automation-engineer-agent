@@ -162,3 +162,19 @@ def test_a_key_cannot_print_an_action_of_its_own():
                 assert sg.main(args) == 1
             lines = out.getvalue().splitlines()
             assert lines[0].split("\t")[1] == "7 update 99[2J" and not any(x.startswith("update") for x in lines), lines
+
+
+# Found by running the script on ordinary exports on 2 January 2027.
+def test_a_key_the_spreadsheet_changed_is_not_called_deleted():
+    code, out, state = cli({"s.csv": "Record ID\n123\n", "i.csv": "Record ID\n00123\n", "w.json": '["00123"]'}, *PLAN)
+    assert code == 1 and out.startswith("check\t00123\t123 is in the sheet") and "deleted" not in out, out
+    code, out, state = cli({"s.csv": "Record ID\n123\n", "i.csv": "Record ID\n00123\n", "w.json": '["00123", "123"]'}, *PLAN)
+    assert code == 1 and "check\t00123" in out, out
+
+
+def test_a_key_that_is_in_the_sheet_twice_needs_a_look():
+    twice = "Record ID,Name\nr1,a\nr2,b\nr1,c\n"
+    code, out, state = cli({"s.csv": twice, "i.csv": NEW, "w.json": "[]"}, *PLAN)
+    assert code == 1 and "check\tr1\tis in the sheet 2 times" in out and "update\tr2" in out and state == ["r1", "r2"], (out, state)
+    code, out, state = cli({"s.csv": twice, "i.csv": NEW, "w.json": "[]"}, *DONE)
+    assert code == 1 and "r1\tis in the sheet 2 times" in out and "not in the sheet\tr1" not in out and "0 incoming record(s) not in the sheet" in out and state == ["r1", "r2"], (out, state)

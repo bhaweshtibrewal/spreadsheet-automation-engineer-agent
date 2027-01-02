@@ -212,12 +212,14 @@ function memory_(ss, name, present) {
   return { known, add };
 }
 
-/** Write one column of values. Text that starts with = or + gets an apostrophe, so an answer in a form never runs as a formula. */
+/** Write one column of values. Text that starts with = or + gets an apostrophe, so an answer in a form never runs as a formula.
+ * A number with a 0 in front or more than 15 digits gets a plain text cell: Sheets would drop the 0 of a phone number or round the end. */
 function put_(sheet, row, col, values, asText) {
   const need = row + values.length - 1;
   if (need > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), need - sheet.getMaxRows());
   const range = sheet.getRange(row, col, values.length, 1);
   if (asText) range.setNumberFormat('@');
+  else values.forEach((r, i) => { if (typeof r[0] === 'string' && /^(0\d+|\d{16,})$/.test(r[0])) sheet.getRange(row + i, col, 1, 1).setNumberFormat('@'); });
   range.setValues(values.map((r) => [typeof r[0] === 'string' && /^[=+]/.test(r[0]) ? "'" + r[0] : r[0]]));
 }
 
@@ -251,7 +253,7 @@ function sync_(sheet, memory, records, S) {
       S.keepFresh.forEach((name) => {
         if (rec[name] !== undefined) (changes[name] = changes[name] || new Map()).set(row, rec[name]);
       });
-    } else if (memory.known.has(k)) report.gone++;
+    } else if (memory.known.has(k) && !(near.get(loose_(k)) !== k && rowOf.has(near.get(loose_(k))))) report.gone++;
     else if (near.has(loose_(k)) && near.get(loose_(k)) !== k) report.look.push(k + ' looks like ' + near.get(loose_(k)) + '. The same record?');
     else fresh.set(k, Object.assign({}, fresh.get(k), rec));
   });
@@ -317,6 +319,9 @@ function fromTab_(ss) {
   const rows = tab_(ss, SETTINGS.importTab).getDataRange().getValues();
   const names = names_(SETTINGS), head = rows[0].map(norm_);
   if (head.indexOf(norm_(SETTINGS.key)) < 0) throw new Error('The tab "' + SETTINGS.importTab + '" has no column ' + SETTINGS.key + '. Nothing was written.');
+  const lost = names.filter((n) => head.indexOf(norm_(n)) < 0), twice = names.filter((n) => head.indexOf(norm_(n)) !== head.lastIndexOf(norm_(n)));
+  if (lost.length) throw new Error('The tab "' + SETTINGS.importTab + '" has no column ' + lost.join(', ') + '. Name it back, or take it out of SETTINGS. Nothing was written.');
+  if (twice.length) throw new Error('The tab "' + SETTINGS.importTab + '" has these columns more than once: ' + twice.join(', ') + '. Rename one. Nothing was written.');
   return rows.slice(1).filter((r) => r.some((x) => x !== '')).map((r) => {
     const rec = {};
     names.forEach((n) => { const i = head.indexOf(norm_(n)); if (i >= 0) rec[n] = r[i]; });
