@@ -9,8 +9,8 @@ authors:
 repository-code: "https://github.com/bhaweshtibrewal/spreadsheet-automation-engineer-agent"
 url: "https://github.com/bhaweshtibrewal/ai-agents"
 license: Apache-2.0
-version: "0.5.2"
-date-released: 2027-01-01
+version: "0.5.3"
+date-released: 2027-01-02
 keywords:
   - "AI spreadsheet automation engineer"
   - "Google Sheets automation"
@@ -21,9 +21,4 @@ keywords:
   - "spreadsheet data checks"
   - "AI agent skill"
   - "Agent Skills format"
-  - "Claude skill"
-  - "Claude Code skill"
-  - "ChatGPT skill"
-  - "Gemini skill"
-  - "Codex skill"
   - "AGENTS.md"
